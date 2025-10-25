@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  name       String?
+  email      String   @unique
+  password   String?
+  role       Role     @default(CUSTOMER)
+  plan       String?
+  stripeCustomerId String?
+  emailVerified DateTime?
+  createdAt  DateTime @default(now())
+  products   Product[]
+  sessions   Session[]
+  passwordResets PasswordReset[]
+  emailVerifications EmailVerification[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String?
+  priceCents  Int
+  published   Boolean  @default(false)
+  images      String[] @default([])
+  vendor      User     @relation(fields: [vendorId], references: [id])
+  vendorId    String
+  createdAt   DateTime @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  expires   DateTime
+  token     String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model EmailVerification {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  CUSTOMER
+  VENDOR
+  MODEL
+  ADMIN
+}
